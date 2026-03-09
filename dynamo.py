@@ -422,12 +422,12 @@ class TaskManager:
 
 if __name__ == '__main__':
   # create_table('Users')
-  # tables = list_tables()
+  tables = list_tables()
   # for t in tables:
-  #     describe_table(t)
+      # describe_table(t)
 
-  # for t in tables:
-    # delete_table(t)
+  for t in tables:
+    delete_table(t)
   # put_item()
   # put_item_if_not_exists('U001', 'Alice', 'alice@email.com')
   # users = [
@@ -443,54 +443,54 @@ if __name__ == '__main__':
   # create_provisioned_table()
   # create_table_with_gsi()
 
-  tm = TaskManager()
-  tm.create_table()
+  # tm = TaskManager()
+  # tm.create_table()
 
-  USER = 'user_alice'
+  # USER = 'user_alice'
 
-  # Create tasks
-  t1 = tm.add_task(USER, 'Build REST API',
-                    description='Create endpoints for task manager',
-                    priority='high', due_date='2024-12-15',
-                    tags=['backend', 'python'])
+  # # Create tasks
+  # t1 = tm.add_task(USER, 'Build REST API',
+  #                   description='Create endpoints for task manager',
+  #                   priority='high', due_date='2024-12-15',
+  #                   tags=['backend', 'python'])
 
-  t2 = tm.add_task(USER, 'Write unit tests',
-                    priority='medium', due_date='2024-12-20',
-                    tags=['testing'])
+  # t2 = tm.add_task(USER, 'Write unit tests',
+  #                   priority='medium', due_date='2024-12-20',
+  #                   tags=['testing'])
 
-  t3 = tm.add_task(USER, 'Deploy to AWS',
-                    priority='high', due_date='2024-12-25',
-                    tags=['devops', 'aws'])
+  # t3 = tm.add_task(USER, 'Deploy to AWS',
+  #                   priority='high', due_date='2024-12-25',
+  #                   tags=['devops', 'aws'])
 
-  t4 = tm.add_task(USER, 'Buy groceries',
-                    priority='low', due_date='2024-12-10')
+  # t4 = tm.add_task(USER, 'Buy groceries',
+  #                   priority='low', due_date='2024-12-10')
 
-  # List all tasks
-  print("\n📋 All Tasks:")
-  all_tasks = tm.get_all_tasks(USER)
-  tm.display_tasks(all_tasks)
+  # # List all tasks
+  # print("\n📋 All Tasks:")
+  # all_tasks = tm.get_all_tasks(USER)
+  # tm.display_tasks(all_tasks)
 
-  # Update status
-  tm.update_status(USER, t1, 'in_progress')
-  tm.update_status(USER, t4, 'done')
+  # # Update status
+  # tm.update_status(USER, t1, 'in_progress')
+  # tm.update_status(USER, t4, 'done')
 
-  # Update task details
-  tm.update_task(USER, t2, priority='high', description='Add pytest coverage')
+  # # Update task details
+  # tm.update_task(USER, t2, priority='high', description='Add pytest coverage')
 
-  # Query by status
-  print("\n🔶 In Progress:")
-  tm.display_tasks(tm.get_tasks_by_status(USER, 'in_progress'))
+  # # Query by status
+  # print("\n🔶 In Progress:")
+  # tm.display_tasks(tm.get_tasks_by_status(USER, 'in_progress'))
 
-  # Search
-  print("\n🔍 Search 'AWS':")
-  tm.display_tasks(tm.search_tasks(USER, 'AWS'))
+  # # Search
+  # print("\n🔍 Search 'AWS':")
+  # tm.display_tasks(tm.search_tasks(USER, 'AWS'))
 
-  # Upcoming tasks
-  print("\n⏰ Due before 2024-12-20:")
-  tm.display_tasks(tm.get_upcoming_tasks(USER, '2024-12-20'))
+  # # Upcoming tasks
+  # print("\n⏰ Due before 2024-12-20:")
+  # tm.display_tasks(tm.get_upcoming_tasks(USER, '2024-12-20'))
 
-  # Stats
-  tm.get_stats(USER)
+  # # Stats
+  # tm.get_stats(USER)
 
-  # Cleanup
-  tm.delete_completed_tasks(USER)
+  # # Cleanup
+  # tm.delete_completed_tasks(USER)
