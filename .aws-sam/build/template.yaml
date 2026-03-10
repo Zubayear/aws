@@ -1,0 +1,137 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Task Manager Serverless API
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+    CodeUri: src/
+    Environment:
+      Variables:
+        TABLE_NAME:
+          Ref: TasksTable
+    Architectures:
+    - x86_64
+Resources:
+  TasksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: PK
+        AttributeType: S
+      - AttributeName: SK
+        AttributeType: S
+      - AttributeName: user_id
+        AttributeType: S
+      - AttributeName: status
+        AttributeType: S
+      KeySchema:
+      - AttributeName: PK
+        KeyType: HASH
+      - AttributeName: SK
+        KeyType: RANGE
+      GlobalSecondaryIndexes:
+      - IndexName: StatusIndex
+        KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: status
+          KeyType: RANGE
+        Projection:
+          ProjectionType: ALL
+  CreateTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: create_task.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: TasksTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /tasks
+            Method: POST
+      CodeUri: CreateTaskFunction
+    Metadata:
+      SamResourceId: CreateTaskFunction
+  GetTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: get_task.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: TasksTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /tasks/{task_id}
+            Method: GET
+      CodeUri: GetTaskFunction
+    Metadata:
+      SamResourceId: GetTaskFunction
+  ListTasksFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: list_tasks.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: TasksTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /tasks
+            Method: GET
+      CodeUri: ListTasksFunction
+    Metadata:
+      SamResourceId: ListTasksFunction
+  UpdateTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: update_task.handler
+      CodeUri: UpdateTaskFunction
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: TasksTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /tasks/{task_id}
+            Method: PUT
+    Metadata:
+      SamResourceId: UpdateTaskFunction
+  DeleteTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: delete_task.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: TasksTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /tasks/{task_id}
+            Method: DELETE
+      CodeUri: DeleteTaskFunction
+    Metadata:
+      SamResourceId: DeleteTaskFunction
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/
+  TasksTableName:
+    Description: DynamoDB Table Name
+    Value:
+      Ref: TasksTable

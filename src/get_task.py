@@ -1,7 +1,11 @@
 # src/get_task.py
-from utils.db import get_table
-from utils.response import success, error
+from decimal import Decimal
+import json
+import os
 
+import boto3
+
+dynamodb = boto3.resource('dynamodb')
 
 def handler(event, context):
     """
@@ -19,7 +23,7 @@ def handler(event, context):
             return error("Both 'task_id' (path) and 'user_id' (query) are required", 400)
 
         # 2. Fetch from DynamoDB
-        table = get_table()
+        table = dynamodb.Table(os.environ['TABLE_NAME'])
         response = table.get_item(
             Key={
                 'PK': f"USER#{user_id}",
@@ -39,3 +43,35 @@ def handler(event, context):
     except Exception as e:
         print(f"Error: {str(e)}")
         return error("Internal server error", 500)
+    
+
+class DecimalEncoder(json.JSONEncoder):
+    """Handle Decimal types from DynamoDB."""
+    def default(self, obj):
+        if isinstance(obj, Decimal):
+            if obj % 1 == 0:
+                return int(obj)
+            return float(obj)
+        return super().default(obj)
+
+
+def api_response(status_code: int, body: dict) -> dict:
+    """Build a standard API Gateway response."""
+    return {
+        'statusCode': status_code,
+        'headers': {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',           # CORS
+            'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type'
+        },
+        'body': json.dumps(body, cls=DecimalEncoder)
+    }
+
+
+def success(data, status_code=200):
+    return api_response(status_code, {'success': True, 'data': data})
+
+
+def error(message, status_code=400):
+    return api_response(status_code, {'success': False, 'error': message})

@@ -1,11 +1,12 @@
 # src/update_task.py
+from decimal import Decimal
 import json
 from datetime import datetime, timezone
+import os
 
-from utils.db import get_table
-from utils.response import success, error
-from utils.validators import validate_update_task
+import boto3
 
+dynamodb = boto3.resource('dynamodb')
 
 def handler(event, context):
     """
@@ -44,7 +45,7 @@ def handler(event, context):
         update_expression = "SET " + ", ".join(update_parts)
 
         # 4. Update in DynamoDB
-        table = get_table()
+        table = dynamodb.Table(os.environ['TABLE_NAME'])
         response = table.update_item(
             Key={
                 'PK': f"USER#{user_id}",
@@ -69,3 +70,56 @@ def handler(event, context):
     except Exception as e:
         print(f"Error: {str(e)}")
         return error("Internal server error", 500)
+
+VALID_STATUSES = ['todo', 'in_progress', 'done']
+VALID_PRIORITIES = ['low', 'medium', 'high'] 
+
+def validate_update_task(body: dict) -> tuple[bool, str]:
+    """Validate task update payload."""
+    if not body:
+        return False, "Request body cannot be empty"
+
+    allowed_fields = ['title', 'description', 'status', 'priority', 'due_date']
+    for field in body:
+        if field not in allowed_fields:
+            return False, f"Cannot update field: '{field}'"
+
+    if 'status' in body and body['status'] not in VALID_STATUSES:
+        return False, f"Invalid status. Must be one of: {VALID_STATUSES}"
+
+    if 'priority' in body and body['priority'] not in VALID_PRIORITIES:
+        return False, f"Invalid priority. Must be one of: {VALID_PRIORITIES}"
+
+    return True, ""
+
+
+class DecimalEncoder(json.JSONEncoder):
+    """Handle Decimal types from DynamoDB."""
+    def default(self, obj):
+        if isinstance(obj, Decimal):
+            if obj % 1 == 0:
+                return int(obj)
+            return float(obj)
+        return super().default(obj)
+
+
+def api_response(status_code: int, body: dict) -> dict:
+    """Build a standard API Gateway response."""
+    return {
+        'statusCode': status_code,
+        'headers': {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',           # CORS
+            'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type'
+        },
+        'body': json.dumps(body, cls=DecimalEncoder)
+    }
+
+
+def success(data, status_code=200):
+    return api_response(status_code, {'success': True, 'data': data})
+
+
+def error(message, status_code=400):
+    return api_response(status_code, {'success': False, 'error': message})

@@ -8,6 +8,7 @@ Globals:
     Runtime: python3.12
     Timeout: 10
     MemorySize: 128
+    CodeUri: src/
     Environment:
       Variables:
         TABLE_NAME: !Ref TasksTable
@@ -49,8 +50,7 @@ Resources:
   CreateTaskFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/create_task.handler
-      CodeUri: .
+      Handler: create_task.handler
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TasksTable
@@ -64,8 +64,7 @@ Resources:
   GetTaskFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/get_task.handler
-      CodeUri: .
+      Handler: get_task.handler
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TasksTable
@@ -79,8 +78,7 @@ Resources:
   ListTasksFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/list_tasks.handler
-      CodeUri: .
+      Handler: list_tasks.handler
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TasksTable
@@ -94,7 +92,7 @@ Resources:
   UpdateTaskFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/update_task.handler
+      Handler: update_task.handler
       CodeUri: .
       Policies:
         - DynamoDBCrudPolicy:
@@ -109,8 +107,7 @@ Resources:
   DeleteTaskFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/delete_task.handler
-      CodeUri: .
+      Handler: delete_task.handler
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TasksTable
